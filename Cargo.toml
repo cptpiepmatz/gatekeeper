@@ -33,6 +33,8 @@ serde_regex = "1.1"
 serde_yaml = "0.8.26"
 signal-hook = "0.3"
 clap = { version = "4.1", features = ["derive"], optional = true }
+
+[target.'cfg(unix)'.dependencies]
 nix = "0.26.4"
 libc = "0.2.60"
 
