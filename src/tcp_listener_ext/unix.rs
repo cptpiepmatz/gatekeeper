@@ -7,15 +7,9 @@ use std::time::Duration;
 
 use nix::sys::time::{TimeVal, TimeValLike};
 
-pub trait TcpListenerExt {
-    fn accept_timeout(&self, timeout: Option<Duration>) -> io::Result<(TcpStream, SocketAddr)>;
-}
+use super::TcpListenerExt;
 
 impl TcpListenerExt for TcpListener {
-    /// accept(2) with timeout
-    ///
-    /// * `timeout`
-    ///   Timeout for _accept_. If the value is `None`, wait connection indefinitely.
     fn accept_timeout(&self, timeout: Option<Duration>) -> io::Result<(TcpStream, SocketAddr)> {
         use nix::sys::select::*;
 
