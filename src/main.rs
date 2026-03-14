@@ -26,15 +26,24 @@ struct Opt {
     rulefile: Option<PathBuf>,
 }
 
-fn set_handler(signals: &[i32], handler: impl Fn(i32) + Send + 'static) -> io::Result<()> {
-    use signal_hook::*;
-    let mut signals = iterator::Signals::new(signals)?;
-    std::thread::spawn(move || signals.forever().for_each(handler));
-    Ok(())
+fn register_terminate_handler(handler: impl Fn(i32) + Send + 'static) -> io::Result<()> {
+    #[cfg(unix)]
+    {
+        use signal_hook::{*, consts::signal::*};
+        let signals = [SIGTERM, SIGINT, SIGQUIT, SIGCHLD];
+        let mut signals = iterator::Signals::new(&signals)?;
+        std::thread::spawn(move || signals.forever().for_each(handler));
+        return Ok(());
+    }
+
+    #[cfg(windows)]
+    {
+        return ctrlc::set_handler(move || handler(0))
+            .map_err(|err| io::Error::new(io::ErrorKind::Other, err));
+    }
 }
 
 fn main() {
-    use signal_hook::consts::signal::*;
     env_logger::init();
 
     println!("gatekeeperd");
@@ -53,7 +62,7 @@ fn main() {
     .expect("server config");
 
     let (mut server, tx) = gk::server::Server::new(config);
-    set_handler(&[SIGTERM, SIGINT, SIGQUIT, SIGCHLD], move |_| {
+    register_terminate_handler(move |_| {
         tx.send(gk::ServerCommand::Terminate).ok();
     })
     .expect("setting ctrl-c handler");

@@ -38,6 +38,9 @@ clap = { version = "4.1", features = ["derive"], optional = true }
 nix = "0.26.4"
 libc = "0.2.60"
 
+[target.'cfg(windows)'.dependencies]
+ctrlc = "3.4"
+
 [dev-dependencies]
 socks = "0.3.2"
 
