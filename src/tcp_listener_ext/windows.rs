@@ -1,4 +1,8 @@
-use std::{io, net::{SocketAddr, TcpListener, TcpStream}, time::Duration};
+use std::{
+    io,
+    net::{SocketAddr, TcpListener, TcpStream},
+    time::Duration,
+};
 
 use super::TcpListenerExt;
 

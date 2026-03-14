@@ -1,4 +1,8 @@
-use std::{io, net::{SocketAddr, TcpStream}, time::Duration};
+use std::{
+    io,
+    net::{SocketAddr, TcpStream},
+    time::Duration,
+};
 
 pub trait TcpListenerExt {
     /// accept(2) with timeout
